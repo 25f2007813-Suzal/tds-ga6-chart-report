@@ -125,11 +125,14 @@ def main(argv: list[str]) -> int:
             if outcome.startswith("error") and time.time() - last_alert > 3600:
                 notify("Can't reach GA6 (or the saved link stopped working). See agent.log.")
                 last_alert = time.time()
+            if outcome != window.get("last_outcome"):
+                log("check", outcome=outcome, checks_this_window=window["checks"])
+                window["last_outcome"] = outcome
             if time.monotonic() - last_beat >= HEARTBEAT_SECONDS:
                 exp = int((time.time() - window["started"]) / s.poll_seconds)
                 log("heartbeat", checks=window["checks"], ok=window["ok"], failed=window["failed"], expected=exp,
                     status="Healthy" if window["failed"] == 0 and window["checks"] >= exp * 0.9 else "Degraded")
-                window = {"checks": 0, "ok": 0, "failed": 0, "started": time.time()}
+                window = {"checks": 0, "ok": 0, "failed": 0, "started": time.time(), "last_outcome": window.get("last_outcome")}
                 last_beat = time.monotonic()
             store.save()
             nxt += s.poll_seconds

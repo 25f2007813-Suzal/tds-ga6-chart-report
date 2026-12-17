@@ -1,0 +1,26 @@
+HOW THESE VALUES WERE EXTRACTED (reproducible)
+================================================
+
+Agent code: agent/ga6agent/ in this same commit (browser.py, extract.py, validate.py).
+Run at: 2026-12-18 01:44:11 IST
+
+1. Open $CHART_URL (the student's private GA6 "Open your chart" link; it is never stored in this repo)
+   in headless Chromium with a default-deny network policy (ga6agent/browser.py: collect()).
+2. Collect the rendered page: inline scripts, JSON blocks, same-origin network responses, chart-library runtime
+   objects (Chart.js / ECharts / Plotly / Highcharts / D3), SVG/DOM elements and tables, and the tooltip text
+   seen while sweeping the mouse across the chart.
+3. Run the five deterministic extraction tiers (ga6agent/extract.py: run_all()):
+     1 inline JSON/script data   2 network payloads   3 chart-library objects / page globals
+     4 SVG data-*/title/aria-label and tables   5 hover tooltips
+   Approximate values (k/M units) are rejected; cents are rounded to whole dollars.
+4. Validate and rank (ga6agent/validate.py: rank()): every candidate needs the assignment ID, integer values and
+   every date code that is printed on the chart; candidates confirmed by more independent tiers rank first.
+
+Chosen candidate: tier 1-dom-script — records script[0].points[*].label -> bucket
+Independent tiers giving exactly the same values: 1-dom-script
+
+To reproduce with the agent:
+    cd agent && GA6_DRY_RUN=1 uv run python -m ga6agent once     # needs GA6_CHART_LINK=$CHART_URL
+
+Other notes:
+

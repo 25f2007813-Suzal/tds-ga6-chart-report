@@ -2,7 +2,7 @@ HOW THESE VALUES WERE EXTRACTED (reproducible)
 ================================================
 
 Agent code: agent/ga6agent/ in this same commit (browser.py, extract.py, validate.py).
-Run at: 2026-12-18 01:44:11 IST
+Run at: 2026-12-17 21:14:39 UTC
 
 1. Open $CHART_URL (the student's private GA6 "Open your chart" link; it is never stored in this repo)
    in headless Chromium with a default-deny network policy (ga6agent/browser.py: collect()).

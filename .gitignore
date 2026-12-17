@@ -1,0 +1,7 @@
+# never commit runtime data, sessions, venvs or secrets
+.venv/
+__pycache__/
+*.pyc
+.env
+runtime/
+.pytest_cache/

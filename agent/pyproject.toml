@@ -1,0 +1,13 @@
+[project]
+name = "ga6agent"
+version = "1.0.0"
+description = "Autonomous GA6 'chart without a CSV' agent (built from the tds-ga6-autonomous-agent-kit blueprint)"
+requires-python = ">=3.11"
+dependencies = ["playwright>=1.48"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]

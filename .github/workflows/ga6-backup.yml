@@ -1,0 +1,53 @@
+# Backup for the laptop agent: every ~5 minutes GitHub checks GA6 question 2. If a chart is open and the best
+# score is below 1, it runs the same deterministic agent (no AI) to extract, publish report.json and submit.
+# The private chart link lives only in the encrypted repository secret GA6_CHART_LINK.
+name: ga6-backup-agent
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "1 = extract and build the report but do not push or submit"
+        default: "1"
+permissions:
+  contents: write
+concurrency:
+  group: ga6-agent
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Is a chart open?
+        id: st
+        working-directory: agent
+        env:
+          GA6_CHART_LINK: ${{ secrets.GA6_CHART_LINK }}
+          GA6_RUNTIME_DIR: ${{ runner.temp }}/ga6
+        run: echo "active=$(python -m ga6agent active)" >> "$GITHUB_OUTPUT"
+      - name: Install headless browser
+        if: steps.st.outputs.active == 'true' || inputs.dry_run == '1'
+        run: |
+          pip install --quiet "playwright>=1.48"
+          python -m playwright install --with-deps chromium
+      - name: Extract, publish and submit
+        if: steps.st.outputs.active == 'true' || inputs.dry_run == '1'
+        working-directory: agent
+        env:
+          GA6_CHART_LINK: ${{ secrets.GA6_CHART_LINK }}
+          GA6_RUNTIME_DIR: ${{ runner.temp }}/ga6
+          GA6_USE_BUNDLED_CHROMIUM: "1"
+          GA6_AI_ENABLED: "0"
+          GA6_DRY_RUN: ${{ inputs.dry_run || '0' }}
+        run: |
+          git config user.name "25f2007813-Suzal"
+          git config user.email "295092233+25f2007813-Suzal@users.noreply.github.com"
+          python -m ga6agent once

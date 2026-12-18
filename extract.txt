@@ -2,7 +2,7 @@ HOW THESE VALUES WERE EXTRACTED (reproducible)
 ================================================
 
 Agent code: agent/ga6agent/ in this same commit (browser.py, extract.py, validate.py).
-Run at: 2026-12-19 02:48:32 IST
+Run at: 2026-12-19 02:48:49 IST
 
 1. Open $CHART_URL (the student's private GA6 "Open your chart" link; it is never stored in this repo)
    in headless Chromium with a default-deny network policy (ga6agent/browser.py: collect()).
@@ -16,8 +16,8 @@ Run at: 2026-12-19 02:48:32 IST
 4. Validate and rank (ga6agent/validate.py: rank()): every candidate needs the assignment ID, integer values and
    every date code that is printed on the chart; candidates confirmed by more independent tiers rank first.
 
-Chosen candidate: tier 1-dom-script — records script[0].points[*].label -> bucket
-Independent tiers giving exactly the same values: 1-dom-script
+Chosen candidate: tier A-claude-vision — object map at ai.values
+Independent tiers giving exactly the same values: A-claude
 
 To reproduce with the agent:
     cd agent && GA6_DRY_RUN=1 uv run python -m ga6agent once     # needs GA6_CHART_LINK=$CHART_URL

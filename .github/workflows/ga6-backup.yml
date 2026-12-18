@@ -1,5 +1,6 @@
 # Backup for the laptop agent: every ~5 minutes GitHub checks GA6 question 2. If a chart is open and the best
-# score is below 1, it runs the same deterministic agent (no AI) to extract, publish report.json and submit.
+# score is below 1, it runs the same deterministic agent (no AI; OCR included) to extract, publish report.json and
+# submit. Answers already committed for the same assignment are never resubmitted.
 # The private chart link lives only in the encrypted repository secret GA6_CHART_LINK.
 name: ga6-backup-agent
 on:
@@ -36,8 +37,9 @@ jobs:
       - name: Install headless browser
         if: steps.st.outputs.active == 'true' || inputs.dry_run == '1'
         run: |
-          pip install --quiet "playwright>=1.48"
+          pip install --quiet "playwright>=1.48" "pillow>=10"
           python -m playwright install --with-deps chromium
+          sudo apt-get install -y -qq tesseract-ocr > /dev/null
       - name: Extract, publish and submit
         if: steps.st.outputs.active == 'true' || inputs.dry_run == '1'
         working-directory: agent

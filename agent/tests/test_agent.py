@@ -166,3 +166,28 @@ def test_wrong_first_answer_falls_back_to_next_candidate(settings_for, git_repo,
         assert res.get("score") == 1.0 and len(fake.submits) == 2
     finally:
         fake.close()
+
+
+def test_image_values_beat_bucket_decoy_and_email_crops_are_dropped(settings_for, git_repo):
+    """Regression for 18 Dec: 'bucket' (bar height) must not be submitted before the OCR'd value images, and any
+    crop that shows the student's email must be deleted before the AI could see it."""
+    vals, aid = make_values(11, 12), "PRAC-IMG"
+    fake = FakeGA6("imgbar", vals, aid, git_repo)
+    try:
+        s = settings_for(fake, git_repo)
+        r = SecretRedactor(s.secrets())
+        res = handle_window(s, ga6api.status(s), StateStore(s.runtime_dir / "st.json"), r, Log(s.runtime_dir / "a.log", r, echo=False))
+        assert res.get("score") == 1.0, res
+        assert len(fake.submits) == 1
+        logtext = (s.runtime_dir / "a.log").read_text()
+        assert '"6-ocr-images"' in logtext
+        from ga6agent import ocr
+        shots = list((s.runtime_dir / "windows").rglob("*.png"))
+        assert any(p.name.startswith("chart_") for p in shots), "the chart crop should be kept, with the email masked"
+        for p in shots:
+            t = ocr.text(p)
+            assert FAKE_EMAIL not in t and "@ds." not in t and "9999999" not in t, p.name
+        dump = next((s.runtime_dir / "windows").rglob("dump.redacted.json")).read_text()
+        assert FAKE_EMAIL not in dump and "FAKEsignature" not in dump
+    finally:
+        fake.close()

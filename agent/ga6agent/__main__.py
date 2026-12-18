@@ -19,7 +19,7 @@ from .redaction import SecretRedactor
 from .state import Log, ProcessLock, StateStore
 
 HEARTBEAT_SECONDS = 1800
-MAX_WINDOW_ATTEMPTS = 3
+MAX_WINDOW_ATTEMPTS = 8
 
 
 def notifier(enabled: bool):

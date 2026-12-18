@@ -62,7 +62,28 @@ d.forEach((p,i)=>{{const dd=Math.abs(px(i)-mx);if(dd<bd){{bd=dd;bi=i}}}});if(bd<
     return page(f'<canvas id="c" width="900" height="400"></canvas><div id="tip" role="tooltip" style="display:none;position:absolute"></div><script>{js}</script>', aid)
 
 
-FIXTURES = {"jsondom": fx_jsondom, "network": fx_network, "chartlib": fx_chartlib, "svg": fx_svg, "canvas": fx_canvas}
+def _num_svg(x: int) -> str:
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="120" height="30"><rect width="120" height="30" fill="white"/>'
+           f'<text x="6" y="22" font-family="DejaVu Sans, Arial" font-size="20" fill="black">${x:,}</text></svg>')
+    return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
+
+
+def fx_imgbar(v, aid):
+    """Like the 18 Dec chart: each point has a label, a coarse 'bucket' (bar height) and the exact value only as an
+    image. The canvas also prints the student's email, which the privacy guard must keep away from the AI."""
+    mx = max(v.values())
+    pts = [{"label": k, "bucket": round(x / mx * 20), "img": _num_svg(x)} for k, x in v.items()]
+    js = f"""const points={json.dumps(pts)};
+const c=document.getElementById('c'),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,900,400);
+points.forEach((p,i)=>{{g.fillStyle='#36c';g.fillRect(40+i*60,360-p.bucket*15,40,p.bucket*15);g.fillStyle='#000';g.font='14px sans-serif';g.fillText(p.label,44+i*60,380);}});
+g.font='16px sans-serif';g.fillText('Signed in as {FAKE_EMAIL}',40,30);
+const tip=document.getElementById('tip');c.addEventListener('mousemove',e=>{{const r=c.getBoundingClientRect(),i=Math.floor((e.clientX-r.left-40)/60);
+if(i>=0&&i<points.length){{tip.style.display='block';tip.innerHTML='<img src="'+points[i].img+'">';}}else tip.style.display='none';}});"""
+    return page(f'<canvas id="c" width="900" height="400"></canvas><div id="tip" role="tooltip" style="display:none;position:absolute"></div><script>{js}</script>', aid)
+
+
+FIXTURES = {"jsondom": fx_jsondom, "network": fx_network, "chartlib": fx_chartlib, "svg": fx_svg, "canvas": fx_canvas,
+            "imgbar": fx_imgbar}
 
 
 class FakeGA6:

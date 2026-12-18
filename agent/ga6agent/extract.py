@@ -300,7 +300,23 @@ def tier5_tooltips(d) -> list[Candidate]:
     return [c] if c else []
 
 
-TIERS = (tier1_dom_data, tier2_network, tier3_runtime, tier4_svg_dom, tier5_tooltips)
+def tier6_ocr_images(d) -> list[Candidate]:
+    """Value labels drawn as pictures (data-URI or <img>) next to a date code, read with local OCR."""
+    by_code: dict[str, set] = {}
+    for im in getattr(d, "images", []) or []:
+        code, txt = im.get("near_code"), im.get("ocr_digits")
+        if not code or not txt:
+            continue
+        v = money(txt)
+        if v and v[1]:
+            by_code.setdefault(code.strip(), set()).add(v[0])
+    vals = {k: next(iter(v)) for k, v in by_code.items() if len(v) == 1}
+    if len(vals) >= 3:
+        return [Candidate("6-ocr-images", dict(sorted(vals.items())), f"OCR of {len(vals)} value images beside date codes")]
+    return []
+
+
+TIERS = (tier1_dom_data, tier2_network, tier3_runtime, tier4_svg_dom, tier5_tooltips, tier6_ocr_images)
 
 
 def assignment_id(d) -> str | None:
